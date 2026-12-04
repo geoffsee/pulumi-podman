@@ -36,7 +36,9 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
-          token: ${{ secrets.SYNC_TOKEN || github.token }}
+          # main requires a pull request. The ruleset lets deploy keys bypass
+          # that, so the release commit is pushed over SSH with this key.
+          ssh-key: ${{ secrets.SYNC_DEPLOY_KEY }}
 
       - name: Detect upstream swagger change
         id: detect
