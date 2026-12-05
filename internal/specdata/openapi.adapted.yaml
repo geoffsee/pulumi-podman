@@ -922,6 +922,89 @@ definitions:
                 x-go-name: CgroupsMode
         type: object
         x-go-package: go.podman.io/podman/v6/pkg/specgen
+    ContainerCloneEntities:
+        description: Unset fields keep the value of the original container.
+        properties:
+            blkio_weight:
+                type: string
+                x-go-name: BlkIOWeight
+            blkio_weight_device:
+                items:
+                    type: string
+                type: array
+                x-go-name: BlkIOWeightDevice
+            cpu_period:
+                format: uint64
+                type: integer
+                x-go-name: CPUPeriod
+            cpu_quota:
+                format: int64
+                type: integer
+                x-go-name: CPUQuota
+            cpu_shares:
+                format: uint64
+                type: integer
+                x-go-name: CPUShares
+            cpus:
+                format: double
+                type: number
+                x-go-name: CPUs
+            cpuset_cpus:
+                type: string
+                x-go-name: CPUSetCPUs
+            cpuset_mems:
+                type: string
+                x-go-name: CPUSetMems
+            destroy:
+                description: Destroy removes the original container after cloning it
+                type: boolean
+                x-go-name: Destroy
+            device_read_bps:
+                items:
+                    type: string
+                type: array
+                x-go-name: DeviceReadBPs
+            device_write_bps:
+                items:
+                    type: string
+                type: array
+                x-go-name: DeviceWriteBPs
+            force:
+                description: Force removes the original container even if it is running, requires destroy
+                type: boolean
+                x-go-name: Force
+            image:
+                description: Image used by the new container instead of the original image
+                type: string
+                x-go-name: Image
+            memory:
+                type: string
+                x-go-name: Memory
+            memory_reservation:
+                type: string
+                x-go-name: MemoryReservation
+            memory_swap:
+                type: string
+                x-go-name: MemorySwap
+            memory_swappiness:
+                format: int64
+                type: integer
+                x-go-name: MemorySwappiness
+            name:
+                description: Name of the new container
+                type: string
+                x-go-name: Name
+            pod:
+                description: Pod to create the new container in
+                type: string
+                x-go-name: Pod
+            run:
+                description: Run starts the new container
+                type: boolean
+                x-go-name: Run
+        title: ContainerCloneEntities are the options to override when cloning a container.
+        type: object
+        x-go-package: go.podman.io/podman/v6/pkg/api/handlers
     ContainerCreateResponse:
         description: ContainerCreateResponse is the response struct for creating a container
         properties:
@@ -2818,6 +2901,14 @@ definitions:
                 x-go-name: NetworkBackend
             networkBackendInfo:
                 $ref: '#/definitions/NetworkInfo'
+            networkFirewallDriver:
+                description: |-
+                    NetworkFirewallDriver is the effective firewall driver used by the
+                    network backend (netavark): the configured network.firewall_driver
+                    when set, otherwise the default reported by the netavark binary.
+                    Empty when it cannot be determined or the backend is not netavark.
+                type: string
+                x-go-name: NetworkFirewallDriver
             ociRuntime:
                 $ref: '#/definitions/OCIRuntimeInfo'
             os:
@@ -3191,6 +3282,10 @@ definitions:
                 description: Architecture is the hardware CPU architecture that the image runs on.
                 type: string
             Author:
+                description: |-
+                    Author is the name of the author that was specified when committing the
+                    image, or as specified through MAINTAINER (deprecated) in the Dockerfile.
+                    This field is omitted if not set.
                 type: string
             Comment:
                 description: |-
@@ -4428,6 +4523,10 @@ definitions:
                 type: array
             LogConfig:
                 $ref: '#/definitions/InspectLogConfig'
+            MaskedPaths:
+                items:
+                    type: string
+                type: array
             Memory:
                 description: |-
                     Memory indicates the memory resources allocated to the container.
@@ -4533,6 +4632,10 @@ definitions:
                     PublishAllPorts indicates whether image ports are being published.
                     This is not directly stored in libpod and is saved as an annotation.
                 type: boolean
+            ReadonlyPaths:
+                items:
+                    type: string
+                type: array
             ReadonlyRootfs:
                 description: ReadonlyRootfs is whether the container will be mounted read-only.
                 type: boolean
@@ -7097,6 +7200,9 @@ definitions:
                     Destination to mount the named volume within the container. Must be
                     an absolute path. Path will be created if it does not exist.
                 type: string
+            Driver:
+                description: Driver is the volume driver to use if the volume needs to be created.
+                type: string
             IsAnonymous:
                 description: |-
                     IsAnonymous sets the named volume as anonymous even if it has a name
@@ -9477,7 +9583,7 @@ definitions:
     SecretCreate:
         properties:
             Data:
-                description: Base64-url-safe-encoded (RFC 4648) data to store as secret.
+                description: Base64-encoded (RFC 4648 section 4) data to store as secret.
                 type: string
             Driver:
                 $ref: '#/definitions/SecretDriverSpec'

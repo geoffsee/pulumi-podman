@@ -927,6 +927,90 @@ definitions:
         x-go-name: CgroupsMode
     type: object
     x-go-package: go.podman.io/podman/v6/pkg/specgen
+  ContainerCloneEntities:
+    description: Unset fields keep the value of the original container.
+    properties:
+      blkio_weight:
+        type: string
+        x-go-name: BlkIOWeight
+      blkio_weight_device:
+        items:
+          type: string
+        type: array
+        x-go-name: BlkIOWeightDevice
+      cpu_period:
+        format: uint64
+        type: integer
+        x-go-name: CPUPeriod
+      cpu_quota:
+        format: int64
+        type: integer
+        x-go-name: CPUQuota
+      cpu_shares:
+        format: uint64
+        type: integer
+        x-go-name: CPUShares
+      cpus:
+        format: double
+        type: number
+        x-go-name: CPUs
+      cpuset_cpus:
+        type: string
+        x-go-name: CPUSetCPUs
+      cpuset_mems:
+        type: string
+        x-go-name: CPUSetMems
+      destroy:
+        description: Destroy removes the original container after cloning it
+        type: boolean
+        x-go-name: Destroy
+      device_read_bps:
+        items:
+          type: string
+        type: array
+        x-go-name: DeviceReadBPs
+      device_write_bps:
+        items:
+          type: string
+        type: array
+        x-go-name: DeviceWriteBPs
+      force:
+        description: Force removes the original container even if it is running, requires
+          destroy
+        type: boolean
+        x-go-name: Force
+      image:
+        description: Image used by the new container instead of the original image
+        type: string
+        x-go-name: Image
+      memory:
+        type: string
+        x-go-name: Memory
+      memory_reservation:
+        type: string
+        x-go-name: MemoryReservation
+      memory_swap:
+        type: string
+        x-go-name: MemorySwap
+      memory_swappiness:
+        format: int64
+        type: integer
+        x-go-name: MemorySwappiness
+      name:
+        description: Name of the new container
+        type: string
+        x-go-name: Name
+      pod:
+        description: Pod to create the new container in
+        type: string
+        x-go-name: Pod
+      run:
+        description: Run starts the new container
+        type: boolean
+        x-go-name: Run
+    title: ContainerCloneEntities are the options to override when cloning a container.
+    type: object
+    x-go-package: go.podman.io/podman/v6/pkg/api/handlers
   ContainerCreateResponse:
     description: ContainerCreateResponse is the response struct for creating a container
     properties:
@@ -2845,6 +2929,14 @@ definitions:
         x-go-name: NetworkBackend
       networkBackendInfo:
         $ref: '#/definitions/NetworkInfo'
+      networkFirewallDriver:
+        description: |-
+          NetworkFirewallDriver is the effective firewall driver used by the
+          network backend (netavark): the configured network.firewall_driver
+          when set, otherwise the default reported by the netavark binary.
+          Empty when it cannot be determined or the backend is not netavark.
+        type: string
+        x-go-name: NetworkFirewallDriver
       ociRuntime:
         $ref: '#/definitions/OCIRuntimeInfo'
       os:
@@ -3230,6 +3322,10 @@ definitions:
           runs on.
         type: string
       Author:
+        description: |-
+          Author is the name of the author that was specified when committing the
+          image, or as specified through MAINTAINER (deprecated) in the Dockerfile.
+          This field is omitted if not set.
         type: string
       Comment:
         description: |-
@@ -4477,6 +4573,10 @@ definitions:
         type: array
       LogConfig:
         $ref: '#/definitions/InspectLogConfig'
+      MaskedPaths:
+        items:
+          type: string
+        type: array
       Memory:
         description: |-
           Memory indicates the memory resources allocated to the container.
@@ -4582,6 +4682,10 @@ definitions:
           PublishAllPorts indicates whether image ports are being published.
           This is not directly stored in libpod and is saved as an annotation.
         type: boolean
+      ReadonlyPaths:
+        items:
+          type: string
+        type: array
       ReadonlyRootfs:
         description: ReadonlyRootfs is whether the container will be mounted read-only.
         type: boolean
@@ -7207,6 +7311,10 @@ definitions:
           Destination to mount the named volume within the container. Must be
           an absolute path. Path will be created if it does not exist.
         type: string
+      Driver:
+        description: Driver is the volume driver to use if the volume needs to be
+          created.
+        type: string
       IsAnonymous:
         description: |-
           IsAnonymous sets the named volume as anonymous even if it has a name
@@ -9611,7 +9719,7 @@ definitions:
   SecretCreate:
     properties:
       Data:
-        description: Base64-url-safe-encoded (RFC 4648) data to store as secret.
+        description: Base64-encoded (RFC 4648 section 4) data to store as secret.
         type: string
       Driver:
         $ref: '#/definitions/SecretDriverSpec'
@@ -12659,6 +12767,13 @@ paths:
         in: query
         name: nocache
         type: boolean
+      - description: List of stage names or indices for which the cache should not
+          be used, even when nocache is false.
+        in: query
+        items:
+          type: string
+        name: nocachefilter
+        type: array
       - description: |
           JSON array of images used to build cache resolution
           (As of version 1.xx)
@@ -13798,7 +13913,12 @@ paths:
       - distribution (compat)
   /events:
     get:
-      description: Returns events filtered on query parameters
+      description: |
+        Returns events filtered on query parameters.
+
+        The stream format can be picked with the Accept header: application/jsonl, application/x-ndjson
+        and application/json-seq (RFC 7464) are supported. Without one of these in the Accept header the
+        response is application/jsonl since API v1.52, and application/json before that.
       operationId: SystemEvents
       parameters:
       - description: start streaming events from this time
@@ -13815,6 +13935,9 @@ paths:
         type: string
       produces:
       - application/json
+      - application/x-ndjson
+      - application/json-seq
+      - application/jsonl
       responses:
         "200":
           description: returns a string of json data describing an event
@@ -14004,7 +14127,9 @@ paths:
       - images (compat)
   /images/{name}/json:
     get:
-      description: Return low-level information about an image.
+      description: |
+        Return low-level information about an image. API v1.52 and newer and
+        unversioned requests omit Parent, DockerVersion, and Author when empty.
       operationId: ImageInspect
       parameters:
       - description: the name or ID of the container
@@ -14012,11 +14137,19 @@ paths:
         name: name
         required: true
         type: string
+      - description: |
+          JSON-encoded OCI platform object to select a specific platform from a manifest list.
+          For example, {"os":"linux","architecture":"amd64"}. Added in API v1.49.
+        in: query
+        name: platform
+        type: string
       produces:
       - application/json
       responses:
         "200":
           $ref: '#/responses/imageInspect'
+        "400":
+          $ref: '#/responses/badParamError'
         "404":
           $ref: '#/responses/imageNotFound'
         "500":
@@ -14712,6 +14845,8 @@ paths:
       responses:
         "201":
           $ref: '#/responses/SecretCreateResponse'
+        "400":
+          $ref: '#/responses/badParamError'
         "409":
           $ref: '#/responses/SecretInUse'
         "500":
@@ -14754,6 +14889,30 @@ paths:
         "500":
           $ref: '#/responses/internalError'
       summary: Remove an artifact
+      tags:
+      - artifacts
+    parameters:
+    - $ref: '#/parameters/libpodApiVersion'
+  /v{version}/libpod/artifacts/{name}/exists:
+    get:
+      description: Check if an OCI artifact exists in local storage by name or digest.
+      operationId: ArtifactExistsLibpod
+      parameters:
+      - description: Name or digest of the artifact
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: artifact exists
+        "404":
+          $ref: '#/responses/artifactNotFound'
+        "500":
+          $ref: '#/responses/internalError'
+      summary: Artifact exists
       tags:
       - artifacts
     parameters:
@@ -15306,6 +15465,13 @@ paths:
         in: query
         name: nocache
         type: boolean
+      - description: List of stage names or indices for which the cache should not
+          be used, even when nocache is false.
+        in: query
+        items:
+          type: string
+        name: nocachefilter
+        type: array
       - description: |
           JSON array of images used to build cache resolution
           (As of version 1.xx)
@@ -15541,6 +15707,10 @@ paths:
         in: query
         name: format
         type: string
+      - description: include container volumes as image volumes
+        in: query
+        name: includeVolumes
+        type: boolean
       - description: pause the container before committing it
         in: query
         name: pause
@@ -15953,6 +16123,39 @@ paths:
         "500":
           $ref: '#/responses/internalError'
       summary: Checkpoint a container
+      tags:
+      - containers
+  /v{version}/libpod/containers/{name}/clone:
+    parameters:
+    - $ref: '#/parameters/libpodApiVersion'
+    post:
+      description: Create a copy of an existing container, optionally overriding its
+        configuration.
+      operationId: ContainerCloneLibpod
+      parameters:
+      - description: the name or ID of the container to clone
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: options to override, unset options keep the value of the original
+          container
+        in: body
+        name: options
+        schema:
+          $ref: '#/definitions/ContainerCloneEntities'
+      produces:
+      - application/json
+      responses:
+        "201":
+          $ref: '#/responses/containerCreateResponse'
+        "400":
+          $ref: '#/responses/badParamError'
+        "404":
+          $ref: '#/responses/containerNotFound'
+        "500":
+          $ref: '#/responses/internalError'
+      summary: Clone a container
       tags:
       - containers
   /v{version}/libpod/containers/{name}/exec:
@@ -17624,6 +17827,33 @@ paths:
       - images
     parameters:
     - $ref: '#/parameters/libpodApiVersion'
+  /v{version}/libpod/images/{name}/rootfs:
+    get:
+      description: Export an image's root filesystem as a tar archive
+      operationId: ImageRootfsLibpod
+      parameters:
+      - description: the name or ID of the image
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/x-tar
+      responses:
+        "200":
+          description: no error
+          schema:
+            format: binary
+            type: string
+        "404":
+          $ref: '#/responses/imageNotFound'
+        "500":
+          $ref: '#/responses/internalError'
+      summary: Export an image rootfs
+      tags:
+      - images
+    parameters:
+    - $ref: '#/parameters/libpodApiVersion'
   /v{version}/libpod/images/{name}/tag:
     parameters:
     - $ref: '#/parameters/libpodApiVersion'
@@ -18348,6 +18578,13 @@ paths:
         in: query
         name: nocache
         type: boolean
+      - description: List of stage names or indices for which the cache should not
+          be used, even when nocache is false.
+        in: query
+        items:
+          type: string
+        name: nocachefilter
+        type: array
       - description: |
           JSON array of images used to build cache resolution
           (As of version 1.xx)
@@ -19380,6 +19617,10 @@ paths:
         in: query
         name: noPodPrefix
         type: boolean
+      - description: Platform in the format os/arch[/variant]
+        in: query
+        name: platform
+        type: string
       - description: Kubernetes YAML file.
         in: body
         name: request

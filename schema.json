@@ -1,7 +1,7 @@
 {
   "name": "podman",
   "displayName": "Podman",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The Pulumi Podman provider manages containers, pods, images, volumes, networks, secrets, and artifacts through the Libpod REST API.",
   "keywords": [
     "pulumi",
@@ -845,6 +845,12 @@
         "logConfig": {
           "$ref": "#/types/podman:index:InspectLogConfig"
         },
+        "maskedPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "memory": {
           "type": "integer",
           "description": "Memory indicates the memory resources allocated to the container.\nThis is the limit (in bytes) of RAM the container may use."
@@ -896,6 +902,12 @@
         "publishAllPorts": {
           "type": "boolean",
           "description": "PublishAllPorts indicates whether image ports are being published.\nThis is not directly stored in libpod and is saved as an annotation."
+        },
+        "readonlyPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "readonlyRootfs": {
           "type": "boolean",
@@ -1812,6 +1824,10 @@
         "dest": {
           "type": "string",
           "description": "Destination to mount the named volume within the container. Must be\nan absolute path. Path will be created if it does not exist."
+        },
+        "driver": {
+          "type": "string",
+          "description": "Driver is the volume driver to use if the volume needs to be created."
         },
         "isAnonymous": {
           "type": "boolean",
