@@ -286,6 +286,17 @@ definitions:
         title: BindOptions defines options specific to mounts of type "bind".
         type: object
         x-go-package: github.com/moby/moby/api/types/mount
+    BuildCachePruneReport:
+        properties:
+            CachesDeleted:
+                items:
+                    type: string
+                type: array
+            SpaceReclaimed:
+                format: uint64
+                type: integer
+        type: object
+        x-go-package: go.podman.io/podman/v6/pkg/api/handlers
     BuildIdentity:
         properties:
             CreatedAt:
@@ -13328,6 +13339,10 @@ responses:
         description: Bad parameter in request
         schema:
             $ref: '#/definitions/ErrorModel'
+    buildPruneResponse:
+        description: Build cache prune
+        schema:
+            $ref: '#/definitions/BuildCachePruneReport'
     conflictError:
         description: Conflict error in operation
         schema:
