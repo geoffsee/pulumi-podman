@@ -1,7 +1,7 @@
 {
   "name": "podman",
   "displayName": "Podman",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "The Pulumi Podman provider manages containers, pods, images, volumes, networks, secrets, and artifacts through the Libpod REST API.",
   "keywords": [
     "pulumi",

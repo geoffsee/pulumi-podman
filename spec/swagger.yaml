@@ -14936,6 +14936,12 @@ paths:
       description: Return information about disk usage for containers, images, and
         volumes
       operationId: SystemDataUsage
+      parameters:
+      - default: false
+        description: Show detailed information on space usage (API >= v1.52).
+        in: query
+        name: verbose
+        type: boolean
       produces:
       - application/json
       responses:
