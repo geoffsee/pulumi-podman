@@ -1833,8 +1833,23 @@ definitions:
         description: |-
           Each process running in the container, where each process
           is an array of values corresponding to the titles.
-        example: '{"Processes":[["root","13642","882","0","17:03","pts/0","00:00:00","/bin/bash"],["root","13735","13642","0","17:06","pts/0","00:00:00","sleep
-          10"]]}'
+        example:
+        - - root
+          - "13642"
+          - "882"
+          - "0"
+          - "17:03"
+          - pts/0
+          - "00:00:00"
+          - /bin/bash
+        - - root
+          - "13735"
+          - "13642"
+          - "0"
+          - "17:06"
+          - pts/0
+          - "00:00:00"
+          - sleep 10
         items:
           items:
             type: string
@@ -1842,7 +1857,15 @@ definitions:
         type: array
       Titles:
         description: The ps column titles
-        example: '{"Titles":["UID","PID","PPID","C","STIME","TTY","TIME","CMD"]}'
+        example:
+        - UID
+        - PID
+        - PPID
+        - C
+        - STIME
+        - TTY
+        - TIME
+        - CMD
         items:
           type: string
         type: array
@@ -9171,8 +9194,23 @@ definitions:
         description: |-
           Each process running in the container, where each process
           is an array of values corresponding to the titles.
-        example: '{"Processes":[["root","13642","882","0","17:03","pts/0","00:00:00","/bin/bash"],["root","13735","13642","0","17:06","pts/0","00:00:00","sleep
-          10"]]}'
+        example:
+        - - root
+          - "13642"
+          - "882"
+          - "0"
+          - "17:03"
+          - pts/0
+          - "00:00:00"
+          - /bin/bash
+        - - root
+          - "13735"
+          - "13642"
+          - "0"
+          - "17:06"
+          - pts/0
+          - "00:00:00"
+          - sleep 10
         items:
           items:
             type: string
@@ -9180,7 +9218,15 @@ definitions:
         type: array
       Titles:
         description: The ps column titles
-        example: '{"Titles":["UID","PID","PPID","C","STIME","TTY","TIME","CMD"]}'
+        example:
+        - UID
+        - PID
+        - PPID
+        - C
+        - STIME
+        - TTY
+        - TIME
+        - CMD
         items:
           type: string
         type: array
