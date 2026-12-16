@@ -1,7 +1,7 @@
 {
   "name": "podman",
   "displayName": "Podman",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "The Pulumi Podman provider manages containers, pods, images, volumes, networks, secrets, and artifacts through the Libpod REST API.",
   "keywords": [
     "pulumi",
@@ -753,6 +753,13 @@
         "cpusetMems": {
           "type": "string",
           "description": "CpusetMems is the set of memory nodes the container will use.\nFormatted as `0-3` or `0,2`. Default (if unset) is all memory nodes."
+        },
+        "deviceCgroupRules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "DeviceCgroupRules are device cgroup rules that allow containers\nto use additional types of devices."
         },
         "devices": {
           "type": "array",

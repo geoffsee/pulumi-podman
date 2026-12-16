@@ -4502,6 +4502,13 @@ definitions:
           CpusetMems is the set of memory nodes the container will use.
           Formatted as `0-3` or `0,2`. Default (if unset) is all memory nodes.
         type: string
+      DeviceCgroupRules:
+        description: |-
+          DeviceCgroupRules are device cgroup rules that allow containers
+          to use additional types of devices.
+        items:
+          type: string
+        type: array
       Devices:
         description: |-
           Devices is a list of device nodes that will be added to the
@@ -18267,6 +18274,24 @@ paths:
         name: buildcache
         type: boolean
       - description: |
+          Amount of disk space in bytes to keep for prunable images. A value of 0 means no limit. Cannot be combined with buildcache.
+          (As of Podman version v6.3)
+        in: query
+        name: reservedspace
+        type: integer
+      - description: |
+          Maximum amount of disk space in bytes prunable images may use. A value of 0 means no limit. Cannot be combined with buildcache.
+          (As of Podman version v6.3)
+        in: query
+        name: maxusedspace
+        type: integer
+      - description: |
+          Target amount of free disk space in bytes after pruning. A value of 0 means no limit. Cannot be combined with buildcache.
+          (As of Podman version v6.3)
+        in: query
+        name: minfreespace
+        type: integer
+      - description: |
           filters to apply to image pruning, encoded as JSON (map[string][]string). Available filters:
             - `dangling=<boolean>` When set to `true` (or `1`), prune only
                unused *and* untagged images. When set to `false`
@@ -18281,6 +18306,8 @@ paths:
       responses:
         "200":
           $ref: '#/responses/imagesPruneLibpod'
+        "400":
+          $ref: '#/responses/badParamError'
         "500":
           $ref: '#/responses/internalError'
       summary: Prune unused images

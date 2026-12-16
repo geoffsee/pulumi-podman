@@ -4455,6 +4455,13 @@ definitions:
                     CpusetMems is the set of memory nodes the container will use.
                     Formatted as `0-3` or `0,2`. Default (if unset) is all memory nodes.
                 type: string
+            DeviceCgroupRules:
+                description: |-
+                    DeviceCgroupRules are device cgroup rules that allow containers
+                    to use additional types of devices.
+                items:
+                    type: string
+                type: array
             Devices:
                 description: |-
                     Devices is a list of device nodes that will be added to the
